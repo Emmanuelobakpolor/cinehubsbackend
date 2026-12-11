@@ -3,26 +3,18 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { storage } from '../api/client';
 
-const POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
 export const ONBOARDING_POSTERS = [
-  '3nO3VboeVLVOwIHMkTRIwTrrKQP', // King of Boys
-  '9aMG2ftIFqFAN69FdjovKJY0hsd', // A Tribe Called Judah
-  'xb30hkUpBm23stnVgDJGYGsC0R0', // Aníkúlápó
-  'qJpP0QJZE1Lcxswchana8opO9uW', // The Wedding Party
-  'kn28W24slBLyGr8ZIZnxNE5YZrY', // The Black Book
-  'nGwFsB6EXUCr21wzPgtP5juZPSv', // Gangs of Lagos
-  '1pfvgpvHl5W9pV5P4dcnqhzMeUk', // Battle on Buka Street
-  'yAFYuGRA9D1phwDvEfzVZKAJYkF', // Omo Ghetto: The Saga
-  'uPZtE5DSo9VIX2N3NPtmTayhgP8', // Jagun Jagun
-  'k8medyObgY0XTt2dL7BqjxXkqmw', // Citation
-  'rzPxqPcmhjvRU8WtIqwbW95EPQ4', // Chief Daddy
-  'zNoyzNcMa2d8i0cynPKI7KM9Zh0', // Ìjọ̀gbọ̀n
-].map((p) => `${POSTER_BASE}/${p}.jpg`);
-
-const TRENDING_TITLES = [
-  'King of Boys', 'A Tribe Called Judah', 'Aníkúlápó', 'The Wedding Party', 'The Black Book',
-  'Gangs of Lagos', 'Battle on Buka Street', 'Omo Ghetto: The Saga', 'Jagun Jagun', 'Citation',
+  '/onboarding/voice-note-cast.jpg',
+  '/onboarding/voice-note.jpg',
+  '/onboarding/cinehubs-tee.jpg',
 ];
+
+const TRENDING_TITLES = ['The Voice Note', 'The Voice Note', 'Cinehubs'];
+
+/** `count` posters, cycling through ONBOARDING_POSTERS starting at `offset`. */
+export function posterCycle(count: number, offset = 0) {
+  return Array.from({ length: count }, (_, i) => ONBOARDING_POSTERS[(i + offset) % ONBOARDING_POSTERS.length]);
+}
 
 const PAGES = [
   {
@@ -97,7 +89,7 @@ function Intro({ onDone }: { onDone: () => void }) {
 
 /** A row of posters that scrolls forever; duplicated so the loop is seamless. */
 function PosterRow({ offset, reverse, speed }: { offset: number; reverse?: boolean; speed: number }) {
-  const row = ONBOARDING_POSTERS.map((_, i) => ONBOARDING_POSTERS[(i + offset) % ONBOARDING_POSTERS.length]);
+  const row = posterCycle(12, offset);
   return (
     <div className="nf-row">
       <div className={`nf-track ${reverse ? 'rev' : ''}`} style={{ animationDuration: `${speed}s` }}>
@@ -183,7 +175,7 @@ export default function Onboarding() {
         <section className="nf-section reveal">
           <h2>Trending Now</h2>
           <div className="nf-trending">
-            {ONBOARDING_POSTERS.slice(0, 10).map((src, i) => (
+            {ONBOARDING_POSTERS.map((src, i) => (
               <Link to="/signup" key={src} className="nf-rank" style={{ transitionDelay: `${i * 60}ms` }} aria-label={`${i + 1}. ${TRENDING_TITLES[i]}`}>
                 <span className="nf-num">{i + 1}</span>
                 <img src={src} alt={TRENDING_TITLES[i]} loading="lazy" />

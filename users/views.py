@@ -355,6 +355,55 @@ class ChangePasswordView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+class DeleteAccountView(APIView):
+    """Self-service account deletion.
+
+    A logged-in user permanently deletes *their own* account. The current
+    password must be supplied and verified, so a stolen access token alone is
+    not enough to destroy the account. Any outstanding refresh tokens are
+    blacklisted so existing sessions can no longer be used.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request):
+        user = request.user
+
+        # Staff/admin accounts are managed separately — never self-deletable here.
+        if user.is_staff:
+            return Response(
+                {'error': 'Admin accounts cannot be deleted from the app.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        password = request.data.get('password')
+        if not password:
+            return Response(
+                {'error': 'Your password is required to delete your account.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not user.check_password(password):
+            return Response(
+                {'error': 'Password is incorrect.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Best-effort: blacklist every outstanding refresh token for this user
+        # so no existing session survives the deletion.
+        try:
+            from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
+            for outstanding in OutstandingToken.objects.filter(user=user):
+                BlacklistedToken.objects.get_or_create(token=outstanding)
+        except Exception:
+            pass
+
+        user.delete()
+        return Response(
+            {'message': 'Your account has been permanently deleted.'},
+            status=status.HTTP_200_OK,
+        )
+
+
 class AdminAllUsersView(APIView):
     """Admin-only: list all non-staff users with full profile + subscription + purchase stats."""
     permission_classes = [IsAuthenticated, IsAdminUser]

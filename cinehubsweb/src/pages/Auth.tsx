@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { AuthService, UserService } from '../api/services';
 import { BackBar, PasswordInput, ResultDialog, Spinner } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { ONBOARDING_POSTERS } from './Onboarding';
+import { posterCycle } from './Onboarding';
 import { CountryCodePicker, findCountry } from '../components/CountryCodePicker';
 
 function getFullPhoneNumber(countryCode: string, localNumber: string) {
@@ -18,7 +18,7 @@ function AuthShell({ title, children }: { title: string; children: ReactNode }) 
     <div className="auth-shell">
       <aside className="auth-art" aria-hidden="true">
         <div className="posters">
-          {[...ONBOARDING_POSTERS, ...ONBOARDING_POSTERS.slice(0, 6)].map((p, i) => (
+          {posterCycle(18, 0).map((p, i) => (
             <img key={i} src={p} alt="" />
           ))}
         </div>
